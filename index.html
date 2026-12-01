@@ -1,0 +1,1478 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070c18">
+<title>Mobile HTML Creator</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#070c18;--panel:#111a2b;--panel2:#18243a;--input:#0a1120;--border:#263449;--text:#e7eefb;--muted:#8fa1ba;--blue:#2f6bff;--blue2:#3b82f6;--green:#16a34a;--red:#dc2626;--yellow:#f59e0b}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:radial-gradient(900px 500px at 10% -10%,rgba(47,107,255,.16),transparent),var(--bg);overflow:hidden}
+button,input,textarea{font:inherit}
+header{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;height:calc(60px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:rgba(17,26,43,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-icon{flex:0 0 auto;width:37px;height:37px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(135deg,#2f6bff,#8b5cf6);font-size:13px;font-weight:900}
+.brand-text{min-width:0}
+.brand-text strong{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;gap:7px}
+main{position:fixed;top:calc(60px + env(safe-area-inset-top));bottom:calc(68px + env(safe-area-inset-bottom));left:0;right:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px 24px}
+.screen{display:none;animation:appear .15s ease}
+.screen.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:10px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+h2{font-size:17px;line-height:1.25}
+.subtitle{margin-top:3px;font-size:12px;color:var(--muted);line-height:1.4}
+.field{display:flex;gap:8px;align-items:center}
+.field+.field{margin-top:8px}
+input{flex:1;min-width:0;height:46px;padding:0 13px;border:1px solid var(--border);border-radius:13px;background:var(--input);color:var(--text);font-size:15px}
+input::placeholder{color:#5f7189}
+input:focus,textarea:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0 3px rgba(59,130,246,.18)}
+button{border:0;border-radius:13px;min-height:46px;padding:0 15px;color:#fff;background:var(--blue);font-size:14px;font-weight:750;cursor:pointer;transition:transform .1s ease}
+button:active{transform:scale(.97)}
+.icon-btn{width:40px;min-width:40px;height:40px;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--panel2);font-size:16px}
+.gray{background:var(--panel2);border:1px solid var(--border)}
+.green{background:var(--green)}
+.red{background:var(--red)}
+.yellow{background:var(--yellow);color:#241703}
+.small{min-height:38px;min-width:38px;padding:0 11px;border-radius:11px;font-size:13px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid var(--border);border-radius:15px;background:var(--panel)}
+.item-main{flex:1;min-width:0;cursor:pointer}
+.item-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;white-space:nowrap}
+.item-title span{overflow:hidden;text-overflow:ellipsis}
+.item-sub{margin-top:3px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-actions{display:flex;gap:6px;flex:0 0 auto}
+.empty{padding:30px 18px;text-align:center;color:var(--muted);font-size:14px;line-height:1.55}
+.quick-folders{display:flex;gap:7px;margin-top:8px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+.quick-folders::-webkit-scrollbar{display:none}
+.quick-folders button{flex:0 0 auto;min-height:40px;padding:0 13px;font-size:13px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;margin-bottom:9px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:38px;padding:0 14px;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--muted);font-size:13px;font-weight:650}
+.tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.editor{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#040a15}
+.editor-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;background:var(--panel2);border-bottom:1px solid var(--border)}
+.editor-name{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+textarea{display:block;width:100%;height:min(50dvh,500px);padding:13px;border:0;background:transparent;color:#dce8ff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.55;resize:vertical;user-select:text}
+.actions{display:flex;gap:7px;margin-top:10px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+.actions::-webkit-scrollbar{display:none}
+.actions button{flex:0 0 auto}
+.preview{display:none;margin-top:12px}
+.preview.show{display:block}
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;color:var(--muted);font-size:12px}
+iframe{display:block;width:100%;height:min(44dvh,480px);border:1px solid var(--border);border-radius:16px;background:#fff}
+.binary-preview{max-width:100%;max-height:300px;border-radius:14px;border:1px solid var(--border);background:#fff}
+.binary-audio,.binary-video{width:100%;border-radius:14px}
+nav{position:fixed;inset:auto 0 0 0;z-index:20;display:flex;height:calc(68px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(17,26,43,.95);backdrop-filter:blur(16px);border-top:1px solid var(--border)}
+.nav-btn{flex:1;height:100%;border-radius:0;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.nav-btn.active{color:var(--blue2)}
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;background:rgba(2,6,15,.72)}
+.modal.show{display:flex}
+.modal-card{width:100%;padding:18px 16px calc(20px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--panel);border-top:1px solid var(--border)}
+.modal-card h3{margin-bottom:8px;font-size:18px}
+.modal-card p{margin-bottom:16px;color:var(--muted);font-size:14px;line-height:1.5}
+.modal-actions{display:flex;gap:8px}
+.modal-actions button{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:100;max-width:min(92vw,430px);padding:11px 16px;border:1px solid var(--border);border-radius:999px;background:#0d1526;color:#fff;font-size:13px;text-align:center;opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:.18s ease}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.upload-input{display:none}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">&lt;/&gt;</div>
+    <div class="brand-text">
+      <strong>Mobile HTML Creator</strong>
+      <span>Создавай сайты прямо на телефоне</span>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <button class="icon-btn" id="downloadProjectBtn" title="Скачать текущий проект">⬇️</button>
+    <button class="icon-btn" id="downloadAllBtn" title="Скачать все проекты">📦</button>
+  </div>
+</header>
+
+<main>
+  <section class="screen active" id="projectsScreen">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Мои проекты</h2>
+          <div class="subtitle">Новый проект создаётся пустым</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <input id="projectNameInput" placeholder="Название проекта" autocomplete="off">
+        <button id="createProjectBtn">Создать</button>
+      </div>
+    </div>
+
+    <div class="list" id="projectList"></div>
+  </section>
+
+  <section class="screen" id="filesScreen">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="projectTitle">Проект</h2>
+          <div class="subtitle" id="projectPath">Корневая папка</div>
+        </div>
+        <button class="icon-btn gray" id="backToProjectsBtn">←</button>
+      </div>
+
+      <div class="field">
+        <input id="fileNameInput" placeholder="index.html, style.css, script.js" autocomplete="off">
+        <button id="createFileBtn">+</button>
+      </div>
+
+      <div class="field">
+        <input id="folderNameInput" placeholder="Название новой папки" autocomplete="off">
+        <button class="gray" id="createFolderBtn">📁</button>
+      </div>
+
+      <div class="quick-folders">
+        <button class="gray" data-folder="images">🖼 images</button>
+        <button class="gray" data-folder="audio">🎵 audio</button>
+        <button class="gray" data-folder="models">🧊 models</button>
+      </div>
+
+      <div class="field">
+        <button class="gray" id="uploadBtn" style="flex:1">📎 Загрузить файлы с телефона</button>
+        <input class="upload-input" id="uploadInput" type="file" multiple
+          accept=".png,.jpg,.jpeg,.webp,.gif,.svg,.mp3,.ogg,.wav,.m4a,.mp4,.webm,.glb,.gltf,.obj,.fbx,.mtl,.json,.txt">
+      </div>
+
+      <p class="subtitle" style="margin-top:10px">
+        Загружай файлы в ту папку, где ты сейчас находишься. Например: зайди в images и загрузи туда картинку.
+      </p>
+    </div>
+
+    <div class="list" id="fileList"></div>
+  </section>
+
+  <section class="screen" id="editorScreen">
+    <div class="tabs" id="fileTabs"></div>
+
+    <div id="textEditorBox">
+      <div class="editor">
+        <div class="editor-bar">
+          <div class="editor-name" id="editorFileName">index.html</div>
+          <button class="small gray" id="saveFileBtn">Сохранить</button>
+        </div>
+        <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      </div>
+    </div>
+
+    <div id="binaryEditorBox" style="display:none">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="binaryFileName">Файл</h2>
+            <div class="subtitle" id="binaryFileInfo"></div>
+          </div>
+        </div>
+
+        <div id="binaryPreview"></div>
+
+        <div class="field" style="margin-top:12px">
+          <button class="gray" id="downloadBinaryBtn" style="flex:1">⬇️ Скачать файл</button>
+          <button class="red" id="deleteBinaryBtn">🗑</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions" id="editorActions">
+      <button class="green" id="runBtn">▶ Запустить</button>
+      <button class="gray" id="previewBtn">👁 Предпросмотр</button>
+      <button class="gray" id="pasteBtn">📋 Вставить</button>
+      <button class="red" id="clearBtn">🧹 Очистить</button>
+      <button class="yellow" id="zipBtn">⬇️ ZIP</button>
+      <button class="gray" id="renameFileBtn">✏️ Имя</button>
+      <button class="red" id="deleteFileBtn">🗑 Удалить</button>
+    </div>
+
+    <div class="preview" id="previewBox">
+      <div class="preview-head">
+        <span>Живой предпросмотр</span>
+        <button class="small gray" id="refreshPreviewBtn">Обновить</button>
+      </div>
+      <iframe id="previewFrame" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="nav-btn active" data-screen="projects">📁 Проекты</button>
+  <button class="nav-btn" data-screen="files">📄 Файлы</button>
+  <button class="nav-btn" data-screen="editor">✏️ Код</button>
+</nav>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <h3 id="modalTitle">Подтверждение</h3>
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button class="gray" id="modalCancelBtn">Отмена</button>
+      <button class="red" id="modalConfirmBtn">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "mobile_html_creator_clean_v1";
+const $ = id => document.getElementById(id);
+
+let projects = [];
+let currentProject = null;
+let currentFolder = "";
+let currentFile = null;
+let pendingAction = null;
+let saveTimer = null;
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+}
+
+function loadProjects() {
+  try {
+    projects = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  } catch {
+    projects = [];
+  }
+
+  if (!Array.isArray(projects)) projects = [];
+}
+
+function saveProjects() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+  } catch {
+    toast("Не хватает памяти браузера. Удали большие файлы или старые проекты.");
+  }
+}
+
+function toast(message) {
+  const element = $("toast");
+  element.textContent = message;
+  element.classList.add("show");
+
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => element.classList.remove("show"), 2400);
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + " Б";
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " КБ";
+  return (bytes / 1048576).toFixed(1) + " МБ";
+}
+
+function getExtension(name) {
+  return (name.split(".").pop() || "").toLowerCase();
+}
+
+function isImageFile(name) {
+  return ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "ico"].includes(getExtension(name));
+}
+
+function isAudioFile(name) {
+  return ["mp3", "ogg", "wav", "m4a", "aac"].includes(getExtension(name));
+}
+
+function isVideoFile(name) {
+  return ["mp4", "webm", "mov"].includes(getExtension(name));
+}
+
+function isModelFile(name) {
+  return ["glb", "gltf", "obj", "fbx"].includes(getExtension(name));
+}
+
+function getFileIcon(name) {
+  if (isImageFile(name)) return "🖼";
+  if (isAudioFile(name)) return "🎵";
+  if (isVideoFile(name)) return "🎬";
+  if (isModelFile(name)) return "🧊";
+
+  const extension = getExtension(name);
+
+  if (extension === "html" || extension === "htm") return "🌐";
+  if (extension === "css") return "🎨";
+  if (["js", "mjs"].includes(extension)) return "⚡";
+  if (["json", "txt", "md"].includes(extension)) return "📄";
+
+  return "📦";
+}
+
+function getFileSize(file) {
+  if (file.type === "binary") {
+    const base64 = String(file.data || "").split(",")[1] || "";
+    return Math.floor(base64.length * 0.75);
+  }
+
+  return new Blob([file.code || ""]).size;
+}
+
+function getFilePath(file) {
+  return file.folder ? file.folder + "/" + file.name : file.name;
+}
+
+function normalizePath(path) {
+  return String(path || "")
+    .replace(/^\.\//, "")
+    .replace(/\\/g, "/")
+    .toLowerCase();
+}
+
+function showScreen(name) {
+  document.querySelectorAll(".screen").forEach(screen => {
+    screen.classList.toggle("active", screen.id === name + "Screen");
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.screen === name);
+  });
+
+  if (name === "projects") renderProjects();
+  if (name === "files") renderFiles();
+  if (name === "editor") renderEditor();
+}
+
+function goProjects() {
+  currentProject = null;
+  currentFolder = "";
+  currentFile = null;
+  showScreen("projects");
+}
+
+function goFiles() {
+  if (!currentProject) {
+    goProjects();
+    return;
+  }
+
+  showScreen("files");
+}
+
+function goEditor() {
+  if (!currentProject) {
+    goProjects();
+    return;
+  }
+
+  if (!currentFile || !currentProject.files.some(file => file.id === currentFile.id)) {
+    currentFile = currentProject.files.find(file => file.folder === currentFolder) || currentProject.files[0] || null;
+  }
+
+  if (!currentFile) {
+    toast("Сначала создай или загрузи файл");
+    goFiles();
+    return;
+  }
+
+  showScreen("editor");
+}
+
+function createProject() {
+  const input = $("projectNameInput");
+  const name = input.value.trim();
+
+  if (!name) {
+    toast("Введите название проекта");
+    return;
+  }
+
+  projects.unshift({
+    id: uid(),
+    name,
+    created: new Date().toISOString(),
+    files: []
+  });
+
+  input.value = "";
+  saveProjects();
+  renderProjects();
+  toast("Пустой проект создан");
+}
+
+function openProject(projectId) {
+  const project = projects.find(item => item.id === projectId);
+
+  if (!project) {
+    toast("Проект не найден");
+    return;
+  }
+
+  currentProject = project;
+  currentFolder = "";
+  currentFile = project.files[0] || null;
+  showScreen("files");
+}
+
+function renameProject(projectId) {
+  const project = projects.find(item => item.id === projectId);
+
+  if (!project) return;
+
+  const newName = prompt("Новое название проекта:", project.name);
+
+  if (!newName || !newName.trim()) return;
+
+  project.name = newName.trim();
+  saveProjects();
+  renderProjects();
+  toast("Проект переименован");
+}
+
+function deleteProject(projectId) {
+  const project = projects.find(item => item.id === projectId);
+
+  if (!project) return;
+
+  pendingAction = { type: "project", projectId };
+  openModal("Удалить проект?", `Проект «${project.name}» и все его файлы будут удалены.`);
+}
+
+function renderProjects() {
+  const list = $("projectList");
+  list.innerHTML = "";
+
+  if (!projects.length) {
+    const empty = document.createElement("div");
+    empty.className = "card empty";
+    empty.innerHTML = `
+      Пока нет проектов.<br>
+      Создай первый — например, «Мой сайт».
+    `;
+    list.appendChild(empty);
+    return;
+  }
+
+  projects.forEach(project => {
+    const element = document.createElement("div");
+    element.className = "item";
+
+    const main = document.createElement("div");
+    main.className = "item-main";
+
+    const realFiles = project.files.filter(file => file.name !== ".keep");
+    const html = realFiles.filter(file => /\.html?$/i.test(file.name)).length;
+    const css = realFiles.filter(file => /\.css$/i.test(file.name)).length;
+    const js = realFiles.filter(file => /\.m?js$/i.test(file.name)).length;
+
+    main.innerHTML = `
+      <div class="item-title">📁 <span>${escapeHtml(project.name)}</span></div>
+      <div class="item-sub">${realFiles.length} файлов • HTML ${html} • CSS ${css} • JS ${js}</div>
+    `;
+
+    main.addEventListener("click", () => openProject(project.id));
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+
+    const renameButton = document.createElement("button");
+    renameButton.className = "small gray";
+    renameButton.textContent = "✏️";
+    renameButton.addEventListener("click", () => renameProject(project.id));
+
+    const zipButton = document.createElement("button");
+    zipButton.className = "small gray";
+    zipButton.textContent = "⬇️";
+    zipButton.addEventListener("click", () => downloadProject(project));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "small red";
+    deleteButton.textContent = "🗑";
+    deleteButton.addEventListener("click", () => deleteProject(project.id));
+
+    actions.append(renameButton, zipButton, deleteButton);
+    element.append(main, actions);
+    list.appendChild(element);
+  });
+}
+
+function normalizeName(value) {
+  return String(value || "")
+    .trim()
+    .replace(/[\\/]+/g, "-")
+    .slice(0, 60);
+}
+
+function createFolderByName(name) {
+  if (!currentProject) {
+    toast("Сначала открой проект");
+    return;
+  }
+
+  const cleanName = normalizeName(name);
+
+  if (!cleanName) {
+    toast("Некорректное название папки");
+    return;
+  }
+
+  const fullPath = currentFolder ? currentFolder + "/" + cleanName : cleanName;
+
+  if (!currentProject.files.some(file => file.folder === fullPath)) {
+    currentProject.files.push({
+      id: uid(),
+      name: ".keep",
+      folder: fullPath,
+      type: "text",
+      code: ""
+    });
+  }
+
+  currentFolder = fullPath;
+  currentFile = null;
+  saveProjects();
+  renderFiles();
+  toast("Папка создана: " + cleanName);
+}
+
+function createFolder() {
+  const input = $("folderNameInput");
+  const name = input.value.trim();
+
+  if (!name) {
+    toast("Введите название папки");
+    return;
+  }
+
+  createFolderByName(name);
+  input.value = "";
+}
+
+function createFile() {
+  if (!currentProject) return;
+
+  const input = $("fileNameInput");
+  const name = input.value.trim();
+
+  if (!name) {
+    toast("Введите имя файла");
+    return;
+  }
+
+  if (!/^[^\\/]+\.[a-z0-9]{1,8}$/i.test(name)) {
+    toast("Добавь расширение: .html, .css или .js");
+    return;
+  }
+
+  const exists = currentProject.files.some(file =>
+    file.folder === currentFolder &&
+    file.name.toLowerCase() === name.toLowerCase()
+  );
+
+  if (exists) {
+    toast("Такой файл уже есть");
+    return;
+  }
+
+  const extension = getExtension(name);
+  let code = "";
+
+  if (["html", "htm"].includes(extension)) {
+    code = "";
+  }
+
+  if (extension === "css") code = "";
+  if (["js", "mjs"].includes(extension)) code = "";
+
+  const file = {
+    id: uid(),
+    name,
+    folder: currentFolder,
+    type: "text",
+    code
+  };
+
+  currentProject.files.push(file);
+  currentFile = file;
+
+  input.value = "";
+  saveProjects();
+  renderFiles();
+  toast("Пустой файл создан");
+}
+
+function openFolder(folder) {
+  currentFolder = folder;
+  currentFile = null;
+  renderFiles();
+}
+
+function openFile(fileId) {
+  const file = currentProject.files.find(item => item.id === fileId);
+
+  if (!file) {
+    toast("Файл не найден");
+    return;
+  }
+
+  currentFile = file;
+  showScreen("editor");
+}
+
+function renameFile(fileId) {
+  const file = currentProject.files.find(item => item.id === fileId);
+
+  if (!file) return;
+
+  const newName = prompt("Новое имя файла:", file.name);
+
+  if (!newName || !newName.trim()) return;
+
+  file.name = newName.trim();
+  saveProjects();
+
+  if (currentFile && currentFile.id === fileId) renderEditor();
+
+  renderFiles();
+  toast("Файл переименован");
+}
+
+function deleteFile(fileId) {
+  const file = currentProject.files.find(item => item.id === fileId);
+
+  if (!file) return;
+
+  pendingAction = {
+    type: "file",
+    projectId: currentProject.id,
+    fileId
+  };
+
+  openModal("Удалить файл?", `Файл «${file.name}» будет удалён.`);
+}
+
+function deleteFolder(folder) {
+  pendingAction = {
+    type: "folder",
+    projectId: currentProject.id,
+    folder
+  };
+
+  openModal("Удалить папку?", `Папка «${folder}» и все файлы внутри будут удалены.`);
+}
+
+function getChildFolders() {
+  const prefix = currentFolder ? currentFolder + "/" : "";
+
+  return [...new Set(
+    currentProject.files
+      .map(file => file.folder)
+      .filter(folder => folder && folder.startsWith(prefix))
+      .map(folder => folder.slice(prefix.length).split("/")[0])
+  )];
+}
+
+function renderFiles() {
+  if (!currentProject) {
+    goProjects();
+    return;
+  }
+
+  $("projectTitle").textContent = currentProject.name;
+  $("projectPath").textContent = currentFolder ? "Папка: " + currentFolder : "Корневая папка";
+
+  const list = $("fileList");
+  list.innerHTML = "";
+
+  if (currentFolder) {
+    const back = document.createElement("div");
+    back.className = "item";
+
+    const backMain = document.createElement("div");
+    backMain.className = "item-main";
+    backMain.innerHTML = `
+      <div class="item-title">⬅️ <span>Назад</span></div>
+      <div class="item-sub">Вернуться в предыдущую папку</div>
+    `;
+
+    backMain.addEventListener("click", () => {
+      const parts = currentFolder.split("/");
+      parts.pop();
+      openFolder(parts.join("/"));
+    });
+
+    back.appendChild(backMain);
+    list.appendChild(back);
+  }
+
+  const folders = getChildFolders();
+
+  folders.forEach(folder => {
+    const fullPath = currentFolder ? currentFolder + "/" + folder : folder;
+    const count = currentProject.files.filter(
+      file => file.folder === fullPath && file.name !== ".keep"
+    ).length;
+
+    const element = document.createElement("div");
+    element.className = "item";
+
+    const main = document.createElement("div");
+    main.className = "item-main";
+    main.innerHTML = `
+      <div class="item-title">📁 <span>${escapeHtml(folder)}</span></div>
+      <div class="item-sub">${count} файлов</div>
+    `;
+
+    main.addEventListener("click", () => openFolder(fullPath));
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "small red";
+    deleteButton.textContent = "🗑";
+    deleteButton.addEventListener("click", () => deleteFolder(fullPath));
+
+    actions.appendChild(deleteButton);
+    element.append(main, actions);
+    list.appendChild(element);
+  });
+
+  const files = currentProject.files.filter(
+    file => file.folder === currentFolder && file.name !== ".keep"
+  );
+
+  if (!files.length && !folders.length) {
+    const emptyCard = document.createElement("div");
+    emptyCard.className = "card empty";
+    emptyCard.innerHTML = `
+      Папка пуста.<br>
+      Создай файл или загрузи его с телефона.
+    `;
+
+    list.appendChild(emptyCard);
+    return;
+  }
+
+  files.forEach(file => {
+    const element = document.createElement("div");
+    element.className = "item";
+
+    const main = document.createElement("div");
+    main.className = "item-main";
+
+    const typeText = file.type === "binary" ? "загружен с телефона" : "текстовый файл";
+
+    main.innerHTML = `
+      <div class="item-title">${getFileIcon(file.name)} <span>${escapeHtml(file.name)}</span></div>
+      <div class="item-sub">${formatSize(getFileSize(file))} • ${typeText}</div>
+    `;
+
+    main.addEventListener("click", () => openFile(file.id));
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+
+    const renameButton = document.createElement("button");
+    renameButton.className = "small gray";
+    renameButton.textContent = "✏️";
+    renameButton.addEventListener("click", () => renameFile(file.id));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "small red";
+    deleteButton.textContent = "🗑";
+    deleteButton.addEventListener("click", () => deleteFile(file.id));
+
+    actions.append(renameButton, deleteButton);
+    element.append(main, actions);
+    list.appendChild(element);
+  });
+}
+
+function uploadFiles(fileList) {
+  if (!currentProject) {
+    toast("Сначала открой проект");
+    return;
+  }
+
+  const files = Array.from(fileList || []);
+
+  if (!files.length) return;
+
+  const targetProject = currentProject;
+  const targetFolder = currentFolder;
+
+  let added = 0;
+  let failed = 0;
+  let pending = files.length;
+
+  files.forEach(deviceFile => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const originalName = deviceFile.name || "file";
+      let name = originalName;
+      let counter = 1;
+
+      while (targetProject.files.some(file =>
+        file.folder === targetFolder &&
+        file.name.toLowerCase() === name.toLowerCase()
+      )) {
+        const dotIndex = originalName.lastIndexOf(".");
+        const base = dotIndex > 0 ? originalName.slice(0, dotIndex) : originalName;
+        const extension = dotIndex > 0 ? originalName.slice(dotIndex) : "";
+        name = `${base} (${counter})${extension}`;
+        counter++;
+      }
+
+      targetProject.files.push({
+        id: uid(),
+        name,
+        folder: targetFolder,
+        type: "binary",
+        mimeType: deviceFile.type || "application/octet-stream",
+        data: reader.result
+      });
+
+      added++;
+      pending--;
+
+      if (pending === 0) {
+        saveProjects();
+
+        if (currentProject === targetProject) {
+          renderFiles();
+        }
+
+        toast(added ? `Загружено файлов: ${added}` : "Файлы не добавлены");
+      }
+    };
+
+    reader.onerror = () => {
+      failed++;
+      pending--;
+
+      if (pending === 0) {
+        saveProjects();
+
+        if (currentProject === targetProject) {
+          renderFiles();
+        }
+
+        toast(failed ? `Не удалось загрузить файлов: ${failed}` : "Ошибка загрузки");
+      }
+    };
+
+    reader.readAsDataURL(deviceFile);
+  });
+}
+
+function renderEditor() {
+  if (!currentProject || !currentFile) {
+    goFiles();
+    return;
+  }
+
+  const tabs = $("fileTabs");
+  tabs.innerHTML = "";
+
+  currentProject.files
+    .filter(file => file.folder === currentFile.folder && file.name !== ".keep")
+    .forEach(file => {
+      const button = document.createElement("button");
+      button.className = "tab" + (file.id === currentFile.id ? " active" : "");
+      button.textContent = file.name;
+
+      button.addEventListener("click", () => {
+        if (currentFile && currentFile.type === "text") {
+          currentFile.code = $("codeEditor").value;
+          saveProjects();
+        }
+
+        currentFile = file;
+        renderEditor();
+      });
+
+      tabs.appendChild(button);
+    });
+
+  const isText = currentFile.type === "text";
+
+  $("textEditorBox").style.display = isText ? "block" : "none";
+  $("binaryEditorBox").style.display = isText ? "none" : "block";
+  $("editorActions").style.display = "flex";
+
+  if (isText) {
+    $("editorFileName").textContent = getFilePath(currentFile);
+    $("codeEditor").value = currentFile.code || "";
+  } else {
+    renderBinaryFile();
+  }
+}
+
+function renderBinaryFile() {
+  const name = currentFile.name;
+  const dataUrl = currentFile.data || "";
+  const preview = $("binaryPreview");
+
+  $("binaryFileName").textContent = name;
+  $("binaryFileInfo").textContent =
+    `${formatSize(getFileSize(currentFile))} • ${currentFile.mimeType || "файл"}`;
+
+  preview.innerHTML = "";
+
+  if (isImageFile(name)) {
+    const image = document.createElement("img");
+    image.className = "binary-preview";
+    image.src = dataUrl;
+    image.alt = name;
+    preview.appendChild(image);
+  } else if (isAudioFile(name)) {
+    const audio = document.createElement("audio");
+    audio.className = "binary-audio";
+    audio.controls = true;
+    audio.src = dataUrl;
+    preview.appendChild(audio);
+  } else if (isVideoFile(name)) {
+    const video = document.createElement("video");
+    video.className = "binary-video";
+    video.controls = true;
+    video.src = dataUrl;
+    preview.appendChild(video);
+  } else {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.innerHTML = `
+      Предпросмотр для этого типа файла недоступен.<br>
+      Файл сохранён в проекте и будет добавлен в ZIP.
+    `;
+    preview.appendChild(empty);
+  }
+}
+
+function saveCurrentFile() {
+  if (!currentFile) return;
+
+  if (currentFile.type !== "text") {
+    toast("Этот файл нельзя редактировать");
+    return;
+  }
+
+  currentFile.code = $("codeEditor").value;
+  saveProjects();
+  toast("Сохранено");
+}
+
+function clearCurrentFile() {
+  if (!currentFile) return;
+
+  if (currentFile.type !== "text") {
+    toast("Этот файл нельзя редактировать");
+    return;
+  }
+
+  if (!confirm("Полностью очистить код в файле " + currentFile.name + "?")) {
+    return;
+  }
+
+  currentFile.code = "";
+  $("codeEditor").value = "";
+  saveProjects();
+  toast("Код очищен");
+}
+
+async function pasteCode() {
+  if (!currentFile) return;
+
+  if (currentFile.type !== "text") {
+    toast("Этот файл нельзя редактировать");
+    return;
+  }
+
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      throw new Error("Браузер не разрешил вставку");
+    }
+
+    const text = await navigator.clipboard.readText();
+
+    if (!text) {
+      toast("Буфер обмена пуст");
+      return;
+    }
+
+    currentFile.code = text;
+    $("codeEditor").value = text;
+    saveProjects();
+    toast("Код вставлен");
+  } catch {
+    const text = prompt("Вставь скопированный код сюда:");
+
+    if (text === null) return;
+
+    currentFile.code = text;
+    $("codeEditor").value = text;
+    saveProjects();
+    toast("Код вставлен");
+  }
+}
+
+function deleteCurrentFile() {
+  if (!currentFile) return;
+  deleteFile(currentFile.id);
+}
+
+function downloadCurrentBinaryFile() {
+  if (!currentFile || currentFile.type !== "binary") return;
+
+  const link = document.createElement("a");
+  link.href = currentFile.data;
+  link.download = currentFile.name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+function getAssetMap(project) {
+  const map = new Map();
+
+  project.files
+    .filter(file => file.type === "binary")
+    .forEach(file => {
+      const dataUrl = file.data;
+      const fileName = file.name;
+      const fullPath = getFilePath(file);
+
+      const variants = [
+        fileName,
+        fileName.toLowerCase(),
+        fullPath,
+        fullPath.toLowerCase(),
+        "./" + fileName,
+        ("./" + fileName).toLowerCase(),
+        "./" + fullPath,
+        ("./" + fullPath).toLowerCase()
+      ];
+
+      variants.forEach(path => {
+        if (!map.has(path)) {
+          map.set(path, dataUrl);
+        }
+      });
+    });
+
+  return map;
+}
+
+function replaceAssetsInText(text, assets) {
+  let result = String(text || "");
+
+  const paths = [...assets.keys()].sort((a, b) => b.length - a.length);
+
+  paths.forEach(path => {
+    const dataUrl = assets.get(path);
+    const safePath = escapeRegExp(path);
+
+    const attributePattern = new RegExp(
+      `(src|href)=(["'])(?:\\./)?${safePath}\\2`,
+      "gi"
+    );
+
+    result = result.replace(
+      attributePattern,
+      (match, attribute, quote) => `${attribute}="${dataUrl}"`
+    );
+
+    const cssPattern = new RegExp(
+      `url\\(\\s*(["']?)(?:\\./)?${safePath}\\s*["']?\\)`,
+      "gi"
+    );
+
+    result = result.replace(
+      cssPattern,
+      () => `url("${dataUrl}")`
+    );
+  });
+
+  return result;
+}
+
+function buildProjectHTML(project) {
+  const htmlFile = project.files.find(file => /\.html?$/i.test(file.name));
+
+  if (!htmlFile) {
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head><meta charset="UTF-8"><title>Ошибка</title></head>
+<body style="font-family:sans-serif;padding:28px">
+<h1>HTML-файл не найден</h1>
+<p>Создай файл index.html в проекте.</p>
+</body>
+</html>`;
+  }
+
+  let html = htmlFile.code || "";
+
+  const css = project.files
+    .filter(file => /\.css$/i.test(file.name))
+    .map(file => file.code || "")
+    .join("\n\n");
+
+  const js = project.files
+    .filter(file => /\.m?js$/i.test(file.name))
+    .map(file => file.code || "")
+    .join("\n\n");
+
+  html = html.replace(
+    /<link[^>]+href=["'][^"']+\.css["'][^>]*>/gi,
+    () => `<style>\n${css}\n</style>`
+  );
+
+  html = html.replace(
+    /<script[^>]+src=["'][^"']+\.m?js["'][^>]*>\s*<\/script>/gi,
+    () => `<script>\n${js}\n<\/script>`
+  );
+
+  const assets = getAssetMap(project);
+  html = replaceAssetsInText(html, assets);
+
+  return html;
+}
+
+function runInNewTab() {
+  if (!currentProject) return;
+
+  saveCurrentFile();
+
+  const blob = new Blob([buildProjectHTML(currentProject)], { type: "text/html" });
+  const url = URL.createObjectURL(blob);
+
+  window.open(url, "_blank");
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function togglePreview() {
+  const box = $("previewBox");
+
+  if (box.classList.contains("show")) {
+    box.classList.remove("show");
+    return;
+  }
+
+  box.classList.add("show");
+  refreshPreview();
+}
+
+function refreshPreview() {
+  if (!currentProject) return;
+
+  saveCurrentFile();
+  $("previewFrame").srcdoc = buildProjectHTML(currentProject);
+}
+
+function dataUrlToBase64(dataUrl) {
+  const parts = String(dataUrl || "").split(",");
+  return parts.length > 1 ? parts[1] : "";
+}
+
+async function createProjectZip(project) {
+  if (typeof JSZip === "undefined") {
+    throw new Error("JSZip не загрузился. Проверь интернет и обнови страницу.");
+  }
+
+  const zip = new JSZip();
+  const folder = zip.folder(project.name);
+
+  project.files
+    .filter(file => file.name !== ".keep")
+    .forEach(file => {
+      const path = getFilePath(file);
+
+      if (file.type === "binary") {
+        const base64 = dataUrlToBase64(file.data);
+
+        if (!base64) {
+          throw new Error("Файл " + file.name + " повреждён или не загрузился.");
+        }
+
+        folder.file(path, base64, { base64: true });
+      } else {
+        folder.file(path, file.code || "");
+      }
+    });
+
+  return zip.generateAsync({
+    type: "blob",
+    compression: "DEFLATE",
+    compressionOptions: { level: 6 }
+  });
+}
+
+function downloadBlob(blob, fileName) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+
+async function downloadProject(project) {
+  try {
+    const blob = await createProjectZip(project);
+    const safeName = project.name.replace(/[\\/:*?"<>|]/g, "-");
+    downloadBlob(blob, safeName + ".zip");
+    toast("ZIP скачивается");
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+async function downloadAllProjects() {
+  if (!projects.length) {
+    toast("Нет проектов для скачивания");
+    return;
+  }
+
+  try {
+    if (typeof JSZip === "undefined") {
+      throw new Error("JSZip не загрузился. Проверь интернет и обнови страницу.");
+    }
+
+    const zip = new JSZip();
+
+    projects.forEach(project => {
+      const folder = zip.folder(project.name);
+
+      project.files
+        .filter(file => file.name !== ".keep")
+        .forEach(file => {
+          const path = getFilePath(file);
+
+          if (file.type === "binary") {
+            folder.file(path, dataUrlToBase64(file.data), { base64: true });
+          } else {
+            folder.file(path, file.code || "");
+          }
+        });
+    });
+
+    const blob = await zip.generateAsync({ type: "blob" });
+    downloadBlob(blob, "все-проекты.zip");
+    toast("Все проекты скачиваются");
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+function openModal(title, text) {
+  $("modalTitle").textContent = title;
+  $("modalText").textContent = text;
+  $("modal").classList.add("show");
+}
+
+function closeModal() {
+  pendingAction = null;
+  $("modal").classList.remove("show");
+}
+
+function confirmModal() {
+  if (!pendingAction) {
+    closeModal();
+    return;
+  }
+
+  if (pendingAction.type === "project") {
+    projects = projects.filter(project => project.id !== pendingAction.projectId);
+    saveProjects();
+    renderProjects();
+    toast("Проект удалён");
+  }
+
+  if (pendingAction.type === "file") {
+    const project = projects.find(item => item.id === pendingAction.projectId);
+
+    if (project) {
+      project.files = project.files.filter(file => file.id !== pendingAction.fileId);
+
+      if (currentFile && currentFile.id === pendingAction.fileId) {
+        currentFile = project.files.find(file => file.name !== ".keep") || null;
+      }
+
+      saveProjects();
+      renderFiles();
+
+      if (currentFile) renderEditor();
+    }
+
+    toast("Файл удалён");
+  }
+
+  if (pendingAction.type === "folder") {
+    const project = projects.find(item => item.id === pendingAction.projectId);
+
+    if (project) {
+      const folder = pendingAction.folder;
+
+      project.files = project.files.filter(file =>
+        file.folder !== folder &&
+        !file.folder.startsWith(folder + "/")
+      );
+
+      if (
+        currentFolder === folder ||
+        currentFolder.startsWith(folder + "/")
+      ) {
+        currentFolder = "";
+      }
+
+      if (
+        currentFile &&
+        (
+          currentFile.folder === folder ||
+          currentFile.folder.startsWith(folder + "/")
+        )
+      ) {
+        currentFile = project.files.find(file => file.name !== ".keep") || null;
+      }
+
+      saveProjects();
+      renderFiles();
+    }
+
+    toast("Папка удалена");
+  }
+
+  closeModal();
+}
+
+$("createProjectBtn").addEventListener("click", createProject);
+
+$("projectNameInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") createProject();
+});
+
+$("backToProjectsBtn").addEventListener("click", goProjects);
+
+$("createFileBtn").addEventListener("click", createFile);
+
+$("fileNameInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") createFile();
+});
+
+$("createFolderBtn").addEventListener("click", createFolder);
+
+$("folderNameInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") createFolder();
+});
+
+document.querySelectorAll(".quick-folders button").forEach(button => {
+  button.addEventListener("click", () => createFolderByName(button.dataset.folder));
+});
+
+$("uploadBtn").addEventListener("click", () => $("uploadInput").click());
+
+$("uploadInput").addEventListener("change", event => {
+  uploadFiles(event.target.files);
+  event.target.value = "";
+});
+
+$("codeEditor").addEventListener("input", () => {
+  if (!currentFile || currentFile.type !== "text") return;
+
+  currentFile.code = $("codeEditor").value;
+
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveProjects, 400);
+});
+
+$("saveFileBtn").addEventListener("click", saveCurrentFile);
+$("runBtn").addEventListener("click", runInNewTab);
+$("previewBtn").addEventListener("click", togglePreview);
+$("refreshPreviewBtn").addEventListener("click", refreshPreview);
+$("pasteBtn").addEventListener("click", pasteCode);
+$("clearBtn").addEventListener("click", clearCurrentFile);
+
+$("zipBtn").addEventListener("click", () => {
+  if (!currentProject) {
+    toast("Сначала открой проект");
+    return;
+  }
+
+  downloadProject(currentProject);
+});
+
+$("renameFileBtn").addEventListener("click", () => {
+  if (!currentFile) return;
+  renameFile(currentFile.id);
+});
+
+$("deleteFileBtn").addEventListener("click", deleteCurrentFile);
+
+$("downloadBinaryBtn").addEventListener("click", downloadCurrentBinaryFile);
+
+$("deleteBinaryBtn").addEventListener("click", () => {
+  if (!currentFile) return;
+  deleteFile(currentFile.id);
+});
+
+$("downloadProjectBtn").addEventListener("click", () => {
+  if (!currentProject) {
+    toast("Сначала открой проект");
+    return;
+  }
+
+  downloadProject(currentProject);
+});
+
+$("downloadAllBtn").addEventListener("click", downloadAllProjects);
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    const screen = button.dataset.screen;
+
+    if (screen === "projects") goProjects();
+    if (screen === "files") goFiles();
+    if (screen === "editor") goEditor();
+  });
+});
+
+$("modalCancelBtn").addEventListener("click", closeModal);
+$("modalConfirmBtn").addEventListener("click", confirmModal);
+
+$("modal").addEventListener("click", event => {
+  if (event.target === $("modal")) closeModal();
+});
+
+loadProjects();
+showScreen("projects");
+</script>
+
+</body>
+</html>
